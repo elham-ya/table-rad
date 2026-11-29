@@ -32,7 +32,6 @@ import {
   SettingModalProps,
   TableColumn,
   FinalColumnProps,
-  TableSchema,
   ApiResponse,
 } from "../../types/index";
 

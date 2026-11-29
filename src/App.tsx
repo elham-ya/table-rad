@@ -337,48 +337,7 @@ function App() {
     podcms_Test: "پنل تست cms",
   };
 
-  const fetchPage = async (offset = 0, signal) => {
 
-    return dataNormalized;
-    // console.log("fetchPage offset list:", offset);
-    // const excelUrl =
-    //   props.mode === "supervisor"
-    //     ? `${config.urls.invoice}/supervisor`
-    //     : config.urls.invoiceManage;
-
-    // // ۱. ارسال درخواست
-    // const response = await axios.get(excelUrl, {
-    //   headers: {
-    //     "Client-Id": config.global.clientId,
-    //     "Access-Token": token,
-    //   },
-    //   params: {
-    //     ...apiParams,
-    //     size: 50,
-    //     offset,
-    //   },
-    //   signal,
-    // });
-
-    // console.log("پاسخ خام axios:", response.data);
-
-    // // ۲. استخراج آرایه فاکتورها از ساختار تو در توی بک‌اند
-    // // توجه: در بک‌اند شما داده‌ها داخل data.result.invoices هستند
-    // const rawInvoices = response?.data?.result?.invoices;
-
-    // // ۳. نرمال‌سازی داده‌ها دقیقاً مشابه آنچه در صفحه نمایش داده می‌شود
-    // // اگر rawInvoices وجود نداشت یا آرایه نبود، آرایه خالی برگردان
-    // const normalizedInvoices = Array.isArray(rawInvoices)
-    //   ? rawInvoices.map(normalizeInvoiceRow).filter(Boolean)
-    //   : [];
-
-    // // ۴. بازگرداندن ساختاری که Table.tsx انتظار دارد
-    // // یعنی یک آبجکت که فیلد result آن آرایه‌ای از ردیف‌هاست
-    // return {
-    //   ...response.data,
-    //   result: normalizedInvoices,
-    // };
-  };
 
   return (
     <TableView
@@ -394,7 +353,6 @@ function App() {
       pageSizeOptions={[10, 20, 25, 30, 40, 50]}
       size={10}
       translates={myTranslate}
-      onExcelExportRequest={fetchPage}
     />
   );
 }
