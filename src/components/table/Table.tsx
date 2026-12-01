@@ -986,7 +986,7 @@ const Table = forwardRef<TableRadHandle, TableProps>(
               onClick={handleCancelExport}
               className={styles.cancel_btn}
             >
-              X
+              <span className={styles.cancel_text}>X</span>
             </Button>
           </div>
         );

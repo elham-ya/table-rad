@@ -161,9 +161,18 @@
     margin-left : 5px;
   }
   .cancel_btn {
+    position: relative;
+    width: 29px;
+    height: 29px;
     float: left;
     margin-left: 5px;
     border-radius: 5px;
+    .cancel_text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      }
   }
   .download_Excel_wrapper {
     
