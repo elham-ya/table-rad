@@ -87,20 +87,6 @@
   vertical-align: middle;
 }
 
-.sidebar_right {
-  position: sticky;        
-  top: 0;
-  right: 0;  
-  width: 300px;       
-  height: 100vh;
-  background-color: #2c3e50;
-  color: white;
-  padding: 20px;
-  box-sizing: border-box;
-  z-index: 1000;
-  overflow-y: auto;
-}
-
 //  button and modal setting style
 .modal_Setting {
   .btn_setting, .btn_xcel {

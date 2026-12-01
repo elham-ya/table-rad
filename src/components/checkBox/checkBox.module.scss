@@ -3,11 +3,6 @@
   align-items: center;
   width: 100%;
 
-  .form_check_label {
-    margin-left: 0.5rem;
-    user-select: none;
-  }
-
   input[type="checkbox"] {
     width: auto;
     height: auto;
@@ -38,8 +33,5 @@
       
       transform: translate(-50%, -50%);
     }
-  }
-  .disabled {
-    opacity: 0.6;
   }
 }
