@@ -537,6 +537,14 @@ const Table = forwardRef<TableRadHandle, TableProps>(
       const newSize = Number(event.target.value);
       setPageSize(newSize);
       setPage(1);
+      // تغییرِ «تعداد ردیف در صفحه» همیشه صفحه‌بندی را به صفحهٔ اول برمی‌گرداند.
+      // مصرف‌کنندهٔ بیرونی offset را از (page - 1) * size می‌سازد و تنها کانالِ
+      // اعلامِ تغییرِ صفحه onPageChange است؛ پس اگر روی صفحه‌ای غیر از اول باشیم،
+      // ریستِ صفحه باید همراهِ رویدادِ سایز به بیرون هم گزارش شود، وگرنه درخواستِ
+      // بعدی با صفحهٔ قبلی بسته می‌شود (صفحه ۳ + سایز ۵۰ ← offset=100).
+      if (page !== 1) {
+        onPageChange?.(1);
+      }
       onSizeChange?.(event); // حالا خودِ event به مصرف‌کننده‌ی بیرونیِ کامپوننت Table هم پاس داده می‌شود
     };
 
@@ -1241,7 +1249,7 @@ const Table = forwardRef<TableRadHandle, TableProps>(
                 <PaginationToolbar
                   totalItems={totalCount}
                   pageNumber={page}
-                  size={size}
+                  size={pageSize}
                   onPageChange={handlePageChange}
                   onSizeChange={handleSizeChange}
                   pageSizeOptions={pageSizeOptions}
@@ -1254,7 +1262,7 @@ const Table = forwardRef<TableRadHandle, TableProps>(
                 <PaginationToolbar
                   totalItems={totalCount}
                   pageNumber={page}
-                  size={size}
+                  size={pageSize}
                   onPageChange={handlePageChange}
                   onSizeChange={handleSizeChange}
                   pageSizeOptions={pageSizeOptions}
