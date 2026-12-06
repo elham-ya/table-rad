@@ -285,43 +285,80 @@ const Table = forwardRef<TableRadHandle, TableProps>(
       }
     }, [selectedRowsData, onRowSelect]);
 
+    // ---------- دریافتِ یک‌باره‌ی تنظیمات ----------
+    // requestConfig در پروژه‌ی والد به‌صورت object literal در بدنه‌ی کامپوننت
+    // ساخته می‌شود و در هر رندر هویتِ تازه می‌گیرد؛ پس dependency نباید خودِ
+    // آبجکت باشد، بلکه باید فقط فیلدهای پایدارِ آن (url / Access-Token /
+    // Client-Id) باشد. کلیدِ زیر هم تضمین می‌کند که در طولِ درخواستِ در جریان
+    // (configData هنوز null است) درخواستِ دوباره ارسال نشود.
+    const settingRequestedKeyRef = useRef<string | null>(null);
+
     useEffect(() => {
-      if (requestConfig?.url && requestConfig["Access-Token"] && !configData) {
-        // get all settings
-        const requestGetSetting = async () => {
-          if (
-            !requestConfig ||
-            !requestConfig.url ||
-            !requestConfig["Access-Token"] ||
-            !requestConfig["Client-Id"]
-          ) {
-            console.warn(
-              "requestConfig ناقص است یا وجود ندارد. درخواست تنظیمات ارسال نشد.",
-              requestConfig,
-            );
-            return;
-          }
-          try {
-            const res = await fetch(requestConfig.url, {
-              method: "GET",
-              headers: {
-                "Access-Token": requestConfig["Access-Token"],
-                "Client-Id": requestConfig["Client-Id"],
-                "Content-Type": "application/json",
-              },
-            });
-            if (!res.ok) {
-              throw new Error(`Error: ${res.statusText}`);
-            }
-            const data = await res.json();
-            setConfigData(data);
-          } catch (error) {
-            console.log("error fetching setting:", error);
-          }
-        };
-        requestGetSetting();
+      const settingUrl = requestConfig?.url;
+      const accessToken = requestConfig?.["Access-Token"];
+      const clientId = requestConfig?.["Client-Id"];
+      const settingKey =
+        settingUrl && accessToken && clientId
+          ? `${settingUrl}|${accessToken}|${clientId}`
+          : null;
+
+      // کلیدِ متفاوت (آدرس/توکن/کلاینتِ دیگر) → اجازه‌ی یک درخواستِ تازه
+      if (settingKey && settingRequestedKeyRef.current !== settingKey) {
+        settingRequestedKeyRef.current = null;
       }
-    }, [requestConfig, configData]);
+
+      if (
+        !settingKey ||
+        configData ||
+        settingRequestedKeyRef.current === settingKey
+      ) {
+        return;
+      }
+
+      // قبل از شروعِ fetch ثبت می‌شود تا رندرهای بعدیِ والد در میانه‌ی
+      // درخواست، درخواستِ تکراری ارسال نکنند.
+      settingRequestedKeyRef.current = settingKey;
+
+      // get all settings
+      const requestGetSetting = async () => {
+        if (
+          !requestConfig ||
+          !requestConfig.url ||
+          !requestConfig["Access-Token"] ||
+          !requestConfig["Client-Id"]
+        ) {
+          console.warn(
+            "requestConfig ناقص است یا وجود ندارد. درخواست تنظیمات ارسال نشد.",
+            requestConfig,
+          );
+          return;
+        }
+        try {
+          const res = await fetch(requestConfig.url, {
+            method: "GET",
+            headers: {
+              "Access-Token": requestConfig["Access-Token"],
+              "Client-Id": requestConfig["Client-Id"],
+              "Content-Type": "application/json",
+            },
+          });
+          if (!res.ok) {
+            throw new Error(`Error: ${res.statusText}`);
+          }
+          const data = await res.json();
+          setConfigData(data);
+        } catch (error) {
+          console.log("error fetching setting:", error);
+        }
+      };
+      requestGetSetting();
+      // requestConfig فقط از طریق فیلدهای پایدارِ زیر در dependencyها دیده می‌شود
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [
+      requestConfig?.url,
+      requestConfig?.["Access-Token"],
+      requestConfig?.["Client-Id"],
+    ]);
 
     // final column for mapping and show data on cells
     const finalColumns = useMemo(() => {
